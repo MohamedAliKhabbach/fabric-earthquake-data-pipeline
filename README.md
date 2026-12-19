@@ -2,7 +2,7 @@
 
 Pipeline de données automatisé qui récupère chaque jour les séismes publiés par l'API USGS, les traite selon l'**architecture Médaillon (Bronze / Silver / Gold)** dans un Lakehouse Microsoft Fabric, puis les expose dans un tableau de bord Power BI.
 
-![Architecture](docs/01-architecture.png)
+![Architecture](01-architecture.png)
 
 > **Note :** ce projet a été réalisé en suivant un tutoriel vidéo sur un pipeline sismique avec Microsoft Fabric. Je l'ai documenté et analysé, et j'en identifie les limites dans la section [Limites et améliorations](#limites-et-améliorations).
 
@@ -92,7 +92,7 @@ Orchestration : Data Factory (Bronze → Silver → Gold, planification quotidie
 
 Un workspace Fabric et un Lakehouse contiennent les fichiers (Bronze) et les tables Delta (Silver et Gold).
 
-![Workspace et Lakehouse](docs/02-workspace-lakehouse.png)
+![Workspace et Lakehouse](02-workspace-lakehouse.png)
 
 ### Bronze : ingestion brute
 
@@ -101,7 +101,7 @@ Un workspace Fabric et un Lakehouse contiennent les fichiers (Bronze) et les tab
 - **Entrées :** `start_date` et `end_date`, fournies par le pipeline.
 - **Sortie :** un fichier `Files/<start_date>_earthquake_data.json`.
 
-![Fichier JSON Bronze](docs/03-bronze-json.png)
+![Fichier JSON Bronze](03-bronze-json.png)
 
 ### Silver : nettoyage et structuration
 
@@ -110,7 +110,7 @@ Un workspace Fabric et un Lakehouse contiennent les fichiers (Bronze) et les tab
 - Conversion des horodatages (millisecondes) en `TimestampType`.
 - Écriture dans la table Delta `earthquake_events_silver`.
 
-![Table Silver](docs/04-silver-table.png)
+![Table Silver](04-silver-table.png)
 
 ### Gold : enrichissement
 
@@ -125,23 +125,23 @@ Un workspace Fabric et un Lakehouse contiennent les fichiers (Bronze) et les tab
 
 - Écriture dans la table Delta `earthquake_events_gold`.
 
-![Table Gold](docs/05-gold-table.png)
+![Table Gold](05-gold-table.png)
 
 ## Orchestration avec Data Factory
 
 Un pipeline enchaîne trois notebooks : **Bronze → Silver → Gold**. Chaque activité ne démarre que si la précédente a réussi, et le pipeline est planifié une fois par jour.
 
-![Pipeline Data Factory](docs/06-pipeline.png)
+![Pipeline Data Factory](06-pipeline.png)
 
-![Historique d'exécution](docs/07-run-history.png)
+![Historique d'exécution](07-run-history.png)
 
 ## Tableau de bord Power BI
 
 Le rapport Power BI se connecte à la table Gold en mode Direct Lake, sans duplication des données. Il permet d'explorer les séismes par pays, par classe de gravité (`sig_class`) et sur une carte à partir de la latitude et de la longitude.
 
-![Tableau de bord](docs/08-dashboard.png)
+![Tableau de bord](08-dashboard.png)
 
-![Carte des séismes](docs/09-dashboard-map.png)
+![Carte des séismes](09-dashboard-map.png)
 
 ## Reproduire le projet
 
